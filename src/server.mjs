@@ -604,6 +604,7 @@ function hookPreReceive() {
 
 const USAGE = `eyesonly-server: auth proxy + policy enforcement for eyesonly repos   (data dir: $EYESONLY_DATA, default ./eyesonly-data)
 
+  eyesonly-server --version | version                 print the installed version
   eyesonly-server init --admin <eyesonlypub1:...> --repo <name.git> [--files .env,secrets/**] [--private-prefix refs/heads/private/] [--url URL]
                                                    bootstrap: admin user, first repo, starter policy
   eyesonly-server user add <eyesonlypub1:...>          register a user, prints their access token
@@ -630,6 +631,10 @@ const USAGE = `eyesonly-server: auth proxy + policy enforcement for eyesonly rep
   eyesonly-server serve [--port 8787] [--host 127.0.0.1]`;
 
 export async function main([cmd, ...rest]) {
+  if (cmd === '--version' || cmd === 'version') {
+    const pkg = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+    return console.log(pkg.version);
+  }
   if (cmd === 'init') return cmdInit(rest);
   if (cmd === 'user') return cmdUser(rest);
   if (cmd === 'repo') return cmdRepo(rest);

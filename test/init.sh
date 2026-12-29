@@ -25,6 +25,12 @@ in_() { local d="$1"; shift; (cd "$d" && "$@"); }
 js() { local s="$1"; shift; node --input-type=module -e "$s" "$ROOT" "$@"; }
 users_sum() { sha1sum < "$EYESONLY_DATA/users.json" 2>/dev/null | cut -c1-12; }
 
+version=$(node -p 'require(process.argv[1]).version' "$ROOT/package.json")
+for arg in --version version; do
+  expect_ok "server $arg exits successfully" $VS "$arg"
+  check "server $arg prints the package version" test "$(cat "$SB/out")" = "$version"
+done
+
 declare -A CARD
 for u in alice bob carol; do CARD[$u]=$(as $u $EYESONLY keygen $u 2>/dev/null); done
 # bob's replacement key, as if generated on a new laptop (identity in "bob-new", name bob)
